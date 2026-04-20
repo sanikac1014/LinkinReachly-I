@@ -522,12 +522,17 @@ export function registerJobsHandlers(ctx: HandlerContext): Map<string, (payload:
     if (!criteria) return { ok: false as const, detail: 'Describe what you are looking for.' }
     if (jobs.length === 0) return { ok: false as const, detail: 'No jobs to screen.' }
     const settings = ctx.loadSettings()
+    // Align screening with match scoring by using unified candidate context
+    const screenCandidateContext = buildCandidateContextForJobsMatch(
+      settings,
+      resolveProfileForJobRanking(ctx)
+    )
     const screenResult = await screenJobs(
       settings,
       criteria,
       jobs,
       screenPayload?.apiKey,
-      settings.resumeText
+      screenCandidateContext
     )
     ctx.appendHistoryEvent({
       profileUrl: jobs[0]?.jobUrl || linkedInJobsSearchUrl('jobs'),
@@ -1114,7 +1119,17 @@ export function registerJobsHandlers(ctx: HandlerContext): Map<string, (payload:
     const settings = ctx.loadSettings()
     if (!hasUserProfile()) {
       const criteria = settings.userBackground?.trim() || settings.resumeText?.trim() || ''
-      const result = await screenJobs(settings, criteria, jobs, smartScreenPayload?.apiKey, settings.resumeText)
+      const screenCandidateContext = buildCandidateContextForJobsMatch(
+        settings,
+        resolveProfileForJobRanking(ctx)
+      )
+      const result = await screenJobs(
+        settings,
+        criteria,
+        jobs,
+        smartScreenPayload?.apiKey,
+        screenCandidateContext
+      )
       ctx.appendHistoryEvent({
         profileUrl: '',
         detail: 'smart_screen_completed',

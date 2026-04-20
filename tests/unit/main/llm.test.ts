@@ -334,6 +334,14 @@ describe('buildCandidateContextForJobsMatch', () => {
     expect(ctx.length).toBeGreaterThanOrEqual(200)
   })
 
+  it('returns empty string when no usable profile and no résumé or background (screening parity baseline)', () => {
+    const ctx = buildCandidateContextForJobsMatch(
+      { ...baseSettings, resumeText: '', userBackground: '' },
+      null
+    )
+    expect(ctx).toBe('')
+  })
+
   it('uses structured profile when usable', () => {
     const profile: UserProfile = {
       name: 'Alex',
